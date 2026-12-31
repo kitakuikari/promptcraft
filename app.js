@@ -6,6 +6,43 @@
 (() => {
   "use strict";
 
+  // =======================================================
+  // 0. おすすめの参考書・ツール（アフィリエイト枠）設定
+  // =======================================================
+  // ▼ 公開準備ができたら false → true に変更してください
+  //   （false の間は画面に一切表示されません）
+  const SHOW_AFFILIATE_SECTION = true;
+
+  // ▼ 実際の商品名・ひとこと紹介・アフィリエイトURLに差し替えてください
+  //   ※ url が "" や "#" のままの項目は自動で非表示になります
+  //   ※ 見た目だけ先に確認したい場合は URL 末尾に ?preview_resources=1 を付けて開いてください
+  const AFFILIATE_RESOURCES = [
+    {
+      tag: "英検対策",
+      title: "出る順で最短合格！英検準1級 単熟語EX 第2版",
+      description:
+        "英検準1級の語彙対策で実際に使った定番の1冊。AIの解説プロンプトと組み合わせると記憶に定着しやすくなります。",
+      cta: "楽天ブックスで見る",
+      url: "https://rpx.a8.net/svt/ejp?a8mat=4GT7ZM+4RHMA+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00q0724.2bo11c45.g00q0724.2bo12179%2Fa27010111387_4GT7ZM_4RHMA_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbook%252F17382868%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fbook%252Fi%252F20853847%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283",
+    },
+    {
+      tag: "現代文",
+      title: "現代文キーワード読解［改訂版］",
+      description:
+        "評論文でよく出る頻出語句とテーマを整理できる定番書。AIに要約や背景知識を聞く前の土台づくりにおすすめです。",
+      cta: "楽天ブックスで見る",
+      url: "https://rpx.a8.net/svt/ejp?a8mat=4GT7ZM+4RHMA+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00q0724.2bo11c45.g00q0724.2bo12179%2Fa27010111387_4GT7ZM_4RHMA_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbook%252F14139384%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fbook%252Fi%252F17936385%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283",
+    },
+    {
+      tag: "AI・言葉",
+      title: "生成AIスキルとしての言語学",
+      description:
+        "「AIにどう言葉で伝えるか」を深掘りできる入門書。プロンプトの精度をもう一段上げたい人にぴったりです。",
+      cta: "楽天市場で見る",
+      url: "https://rpx.a8.net/svt/ejp?a8mat=4GT7ZM+4RHMA+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00rd1d4.2bo114c4.g00rd1d4.2bo126fd%2Fa27010111387_4GT7ZM_4RHMA_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fbooxstore%252Fbk-476127719x%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fbooxstore%252Fi%252F13191438%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283",
+    },
+  ];
+
   const STORAGE_KEY = "promptcraft_state_v1";
 
   // -------------------------------------------------------
@@ -396,6 +433,8 @@
   const inlineCopyBtn = document.getElementById("inline-copy-btn");
   const mobileCopyBtn = document.getElementById("mobile-copy-btn");
   const aiShortcutLinks = Array.from(document.querySelectorAll("[data-ai-shortcut]"));
+  const resourcesSection = document.getElementById("resources-section");
+  const resourcesGrid = document.getElementById("resources-grid");
   const toastEl = document.getElementById("toast");
   const toastMessageEl = document.getElementById("toast-message");
 
@@ -788,8 +827,76 @@
   });
 
   // -------------------------------------------------------
-  // 8. Initial Render
+  // 8. Recommended Resources Section (Affiliate Template)
+  // -------------------------------------------------------
+
+  const isValidResourceUrl = (url) => {
+    if (typeof url !== "string") return false;
+    const trimmed = url.trim();
+    return trimmed !== "" && trimmed !== "#";
+  };
+
+  const renderAffiliateResources = () => {
+    if (!resourcesSection || !resourcesGrid) return;
+
+    const isPreviewMode =
+      new URLSearchParams(window.location.search).get("preview_resources") === "1";
+
+    if (!SHOW_AFFILIATE_SECTION && !isPreviewMode) {
+      resourcesSection.hidden = true;
+      return;
+    }
+
+    const itemsToShow = isPreviewMode
+      ? AFFILIATE_RESOURCES
+      : AFFILIATE_RESOURCES.filter((item) => isValidResourceUrl(item.url));
+
+    if (itemsToShow.length === 0) {
+      resourcesSection.hidden = true;
+      return;
+    }
+
+    resourcesGrid.innerHTML = "";
+    itemsToShow.forEach((item) => {
+      const hasRealUrl = isValidResourceUrl(item.url);
+      const card = document.createElement("a");
+      card.className = "resource-card";
+      card.href = hasRealUrl ? item.url.trim() : "#";
+      card.target = "_blank";
+      card.rel = "noopener noreferrer sponsored";
+
+      if (!hasRealUrl) {
+        card.addEventListener("click", (e) => {
+          e.preventDefault();
+          showToast("ダミー枠です（app.js の URL を差し替えると有効になります）");
+        });
+      }
+
+      card.innerHTML = `
+        <div class="resource-card-body">
+          <span class="resource-tag">${escapeHtml(item.tag || "おすすめ")}</span>
+          <h3 class="resource-name">${escapeHtml(item.title || "")}</h3>
+          <p class="resource-desc">${escapeHtml(item.description || "")}</p>
+        </div>
+        <span class="resource-cta">
+          <span>${escapeHtml(item.cta || "詳細を見る")}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </span>
+      `;
+      resourcesGrid.appendChild(card);
+    });
+
+    resourcesSection.hidden = false;
+  };
+
+  // -------------------------------------------------------
+  // 9. Initial Render
   // -------------------------------------------------------
 
   renderCategoryControls();
+  renderAffiliateResources();
 })();
